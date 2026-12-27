@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080808">
+<title>heart.PROTOCOL</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#080808;--red:#ff334d;--muted:#8b8b8b;--green:#a4ffb5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#210b10 0%,#080808 55%);color:#f4f4f4;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;min-height:100vh}
+main{width:min(100%,560px);margin:auto;padding:26px 20px 40px;min-height:100vh;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;color:#777;font-size:10px;letter-spacing:1.5px}
+.tag{color:var(--red)}
+h1{font-size:clamp(25px,7vw,38px);letter-spacing:-1.5px;margin:44px 0 8px;font-weight:800}
+.sub{color:#999;font-size:12px;line-height:1.7}
+.terminal{border:1px solid #4b1821;background:#090909;padding:18px;border-radius:10px;margin:28px 0 20px;box-shadow:0 0 35px #ff334d12}
+.line{font-size:12px;line-height:1.9;color:#aaa;white-space:pre-wrap}
+.line b{color:var(--green);font-weight:500}
+.cursor{display:inline-block;width:7px;height:14px;background:var(--red);vertical-align:middle;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+button{font:inherit;border:0;border-radius:8px;padding:16px 18px;background:var(--red);color:#fff;font-weight:800;letter-spacing:.5px;cursor:pointer}
+button.secondary{background:#171717;border:1px solid #383838;color:#eee}
+button:disabled{opacity:.45}
+.actions{display:grid;gap:10px;margin-top:18px}
+.panel{display:none;margin-top:24px}
+.panel.active{display:block}
+label{display:block;color:#aaa;font-size:11px;margin:17px 0 7px;letter-spacing:1px}
+input,textarea{width:100%;background:#101010;border:1px solid #373737;border-radius:8px;color:#fff;padding:13px;font:14px ui-monospace,monospace;outline:none}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+input:focus,textarea:focus{border-color:var(--red)}
+.hint{color:#777;font-size:10px;line-height:1.6;margin-top:8px}
+.heart-wrap{display:flex;justify-content:center;align-items:center;margin:22px 0 8px;min-height:250px}
+svg{width:min(100%,330px);height:auto;filter:drop-shadow(0 0 14px #ff334d30)}
+.hearttext{fill:#ff6679;font-size:8px;font-family:Georgia,serif;letter-spacing:1px}
+.message{white-space:pre-wrap;text-align:center;line-height:1.8;font-family:Georgia,serif;font-size:18px;margin:18px 0}
+.footer{margin-top:auto;padding-top:34px;text-align:center;color:#555;font-size:9px;letter-spacing:2px}
+.notice{border-left:2px solid #a87529;padding:9px 11px;color:#a99a7c;font-size:10px;line-height:1.6;margin-top:14px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span>PRIVATE CHANNEL // 01</span><span class="tag">● ENCRYPTION: VISUAL</span></div>
+ <section id="intro">
+  <h1>heart<span class="tag">.</span>PROTOCOL</h1>
+  <div class="sub">A message has been prepared for you.<br>Access is limited. Curiosity is required.</div>
+  <div class="terminal">
+   <div class="line" id="log"></div><span class="cursor"></span>
+  </div>
+  <div class="actions"><button id="unlock">[ ОТКРЫТЬ СЕКРЕТНОЕ СООБЩЕНИЕ ]</button></div>
+ </section>
+ <section id="editor" class="panel">
+  <h1>Создать послание<span class="tag">.</span></h1>
+  <div class="sub">Настрой текст, который увидит получатель по персональной ссылке.</div>
+  <label for="recipient">ДЛЯ КОГО (НЕОБЯЗАТЕЛЬНО)</label>
+  <input id="recipient" maxlength="50" placeholder="Например, для самого любимого человека">
+  <label for="messageInput">ТВОЁ СООБЩЕНИЕ</label>
+  <textarea id="messageInput" maxlength="1200" placeholder="Напиши здесь то, что давно хотелось сказать..."></textarea>
+  <label for="heartWords">СЛОВА ДЛЯ СЕРДЦА</label>
+  <input id="heartWords" maxlength="180" value="любовь • love • amour • cariño • ты • навсегда • ❤️">
+  <div class="hint">Эти слова будут повторяться внутри сердца. Само послание появится после нажатия кнопки получателем.</div>
+  <div class="actions">
+   <button id="preview">ПРЕДПРОСМОТР</button>
+   <button class="secondary" id="share">СОЗДАТЬ ССЫЛКУ И ОТПРАВИТЬ В TELEGRAM</button>
+  </div>
+  <div class="notice">В этой первой версии текст хранится прямо в ссылке. Не добавляй пароли, адреса или другую конфиденциальную информацию. Для полностью приватных ссылок подключим базу данных.</div>
+ </section>
+ <section id="result" class="panel">
+  <div class="top"><span>INCOMING TRANSMISSION</span><span class="tag">● DECRYPTED</span></div>
+  <h1 id="resultTitle">Для тебя<span class="tag">.</span></h1>
+  <div class="heart-wrap">
+   <svg viewBox="0 0 300 270" role="img" aria-label="Сердце из слов">
+    <defs><clipPath id="heartClip"><path d="M150 250 C125 225 20 155 20 82 C20 20 100 2 150 72 C200 2 280 20 280 82 C280 155 175 225 150 250Z"/></clipPath></defs>
+    <g id="heartLines" clip-path="url(#heartClip)"></g>
+   </svg>
+  </div>
+  <div class="message" id="resultMessage"></div>
+  <div class="actions"><button class="secondary" id="back">СОЗДАТЬ ЕЩЁ ОДНО</button></div>
+ </section>
+ <div class="footer">HEART.PROTOCOL // MADE WITH FEELING</div>
+</main>
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const enc = s => btoa(unescape(encodeURIComponent(s)));
+const dec = s => decodeURIComponent(escape(atob(s)));
+const show = id => { ['intro','editor','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id)); $(id).classList.add('active'); };
+const logLines = ['> Initializing heart.PROTOCOL_v2','> Establishing secure connection...','> Searching for a reason to smile...','> Recipient identified.','> A little something is waiting for you.'];
+let li=0;
+function typeLine(){ if(li>=logLines.length)return; $('log').textContent += logLines[li++]+'\\n'; setTimeout(typeLine,430); }
+typeLine();
+function drawHeart(words){
+ const group=$('heartLines'); group.innerHTML='';
+ const list=(words||'любовь • love • ❤️').split(/[•,;]+/).map(x=>x.trim()).filter(Boolean);
+ const phrase=(list.join('   ✦   ')+'   ✦   ').repeat(8);
+ for(let y=34;y<244;y+=13){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x','-40');t.setAttribute('y',y);t.setAttribute('class','hearttext');t.textContent=phrase;group.appendChild(t);}
+}
+function render(recipient,message,words){
+ $('resultTitle').textContent=(recipient||'Для тебя')+'.';
+ $('resultMessage').textContent=message||'Ты делаешь этот мир чуточку прекраснее.';
+ drawHeart(words);
+ show('result');
+}
+$('unlock').onclick=()=>{ const data=params.get('d'); if(data){try{const o=JSON.parse(dec(data));render(o.r,o.m,o.w);}catch(e){$('log').textContent+='> Message could not be decoded.';}}else{show('editor');} };
+$('preview').onclick=()=>render($('recipient').value,$('messageInput').value,$('heartWords').value);
+$('share').onclick=()=>{
+ const o={r:$('recipient').value,m:$('messageInput').value,w:$('heartWords').value};
+ if(!o.m.trim()){alert('Сначала напиши сообщение.');return;}
+ const url=new URL(location.href);url.search='?d='+encodeURIComponent(enc(JSON.stringify(o)));
+ const shareUrl=url.toString();
+ if(navigator.share){navigator.share({title:'Секретное послание',text:'Для тебя есть секретное сообщение ❤️',url:shareUrl}).catch(()=>{});}
+ else if(tg?.openTelegramLink){tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(shareUrl)+'&text='+encodeURIComponent('Для тебя есть секретное сообщение ❤️'));}
+ else{navigator.clipboard?.writeText(shareUrl).then(()=>alert('Ссылка скопирована. Отправь её получателю в Telegram.')).catch(()=>prompt('Скопируй ссылку:',shareUrl));}
+};
+$('back').onclick=()=>show('editor');
+if(params.has('d')){ $('unlock').textContent='[ ПОЛУЧИТЬ ДОСТУП ]'; }
+</script>
+</body></html>
