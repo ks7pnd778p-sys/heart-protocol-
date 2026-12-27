@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>heart.PROTOCOL 4.0</title>
+<style>
+:root{--red:#ff3154;--bg:#08090b;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#f7f5f6;font-family:Arial,sans-serif}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 28%,#290b14 0,#10090c 42%,#070809 80%)}
+#particles{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.particle{position:absolute;bottom:-20px;width:4px;height:4px;border-radius:50%;background:#ff3154;box-shadow:0 0 12px #ff3154;animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:.65}85%{opacity:.35}100%{transform:translateY(-110vh) scale(1.4);opacity:0}}
+main{position:relative;z-index:1;width:100%;max-width:760px;margin:auto;padding:34px 20px max(34px,env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+.topline{display:flex;justify-content:space-between;gap:10px;color:#858187;font:11px var(--mono);letter-spacing:2px;text-transform:uppercase}
+.status{color:var(--red)}
+h1{font-size:clamp(38px,9vw,62px);letter-spacing:-3px;margin:75px 0 16px;font-weight:800}
+.dot{color:var(--red)}
+.intro{font:clamp(14px,3.8vw,18px)/1.8 var(--mono);color:#aaa6aa;margin:0 0 34px}
+.terminal{border:1px solid #702033;border-radius:18px;background:#080809;padding:20px;min-height:190px;box-shadow:0 0 35px #ff315411}
+.term-line{font:clamp(12px,3.4vw,16px)/1.9 var(--mono);color:#c3bfc2;white-space:pre-wrap;overflow-wrap:anywhere}
+.cursor{display:inline-block;width:9px;height:19px;background:var(--red);vertical-align:middle;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+button{margin-top:25px;width:100%;border:0;border-radius:14px;padding:19px 12px;background:var(--red);color:white;font:800 clamp(13px,3.8vw,18px) var(--mono);letter-spacing:.5px;cursor:pointer;box-shadow:0 10px 32px #ff315433;animation:pulse 2.2s ease-in-out infinite}
+button:active{transform:scale(.99)}
+@keyframes pulse{50%{box-shadow:0 10px 42px #ff315477;transform:translateY(-2px)}}
+
+#envelopeStage{display:none;margin:34px auto 8px;width:min(100%,340px);height:220px;perspective:900px}
+#envelopeStage.show{display:block;animation:stageIn .5s ease both}
+.envelope-wrap{position:relative;width:100%;height:185px;margin-top:18px}
+.envelope-back{position:absolute;inset:0;background:linear-gradient(145deg,#8e1834,#4b1021);border-radius:12px;box-shadow:0 18px 45px #0009}
+.envelope-paper{position:absolute;left:8%;right:8%;bottom:12px;height:150px;background:#fff1f3;color:#74152b;border-radius:7px;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font:700 14px/1.6 var(--mono);transform:translateY(0);transition:transform 1s ease .35s;z-index:2;overflow:hidden}
+.envelope-front{position:absolute;inset:0;background:linear-gradient(145deg,#d52b50,#8d1735);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border-radius:12px;z-index:3}
+.envelope-flap{position:absolute;inset:0;background:linear-gradient(145deg,#ff7189,#c51f45);clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transition:transform .8s ease;z-index:4;filter:drop-shadow(0 5px 4px #35000d66)}
+.envelope-seal{position:absolute;z-index:5;left:50%;top:56%;transform:translate(-50%,-50%);width:43px;height:43px;border-radius:50%;background:#f8c4ce;color:#8d1735;display:grid;place-items:center;font-size:22px;box-shadow:0 3px 12px #4b102177;transition:opacity .3s ease}
+#envelopeStage.open .envelope-flap{transform:rotateX(180deg);z-index:1}
+#envelopeStage.open .envelope-paper{transform:translateY(-105px)}
+#envelopeStage.open .envelope-seal{opacity:0}
+.envelope-hint{text-align:center;color:#ff9aaa;font:11px var(--mono);letter-spacing:2px;margin-top:18px}
+
+#heartStage{display:none;margin:30px auto 0;width:100%;max-width:440px}
+#heartStage.show{display:block;animation:stageIn .5s ease both}
+@keyframes stageIn{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+#wordHeart{display:block;width:100%;height:auto;overflow:visible}
+.word{font-family:var(--mono);font-weight:700;fill:#ff6b82;opacity:0;filter:drop-shadow(0 0 3px #ff3154);animation:assemble 1.15s cubic-bezier(.16,.8,.25,1) forwards}
+@keyframes assemble{0%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.25)}70%{opacity:1}100%{opacity:.96;transform:translate(0,0) scale(1)}}
+#heartCaption{text-align:center;font:13px var(--mono);letter-spacing:3px;color:#ff8295;margin-top:5px}
+.message{font:17px/1.7 var(--mono);color:#f4e9ec;text-align:center;margin:18px auto;max-width:520px;white-space:pre-wrap;overflow-wrap:anywhere}
+.editor{display:none;margin-top:18px}.editor.show{display:block}
+textarea{width:100%;min-height:110px;background:#111;color:white;border:1px solid #662033;border-radius:12px;padding:14px;font:15px/1.5 var(--mono);resize:vertical}
+.small{font:11px/1.5 var(--mono);color:#999;margin:8px 0}
+footer{margin-top:auto;padding-top:50px;text-align:center;color:#555158;font:10px var(--mono);letter-spacing:3px}
+@media(max-width:380px){main{padding-left:15px;padding-right:15px}.topline{font-size:9px;letter-spacing:1px}h1{letter-spacing:-2px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="particles" aria-hidden="true"></div>
+<main>
+  <div class="topline"><span>PRIVATE CHANNEL // 01</span><span class="status">● HEART LINK ACTIVE</span></div>
+  <h1>heart<span class="dot">.</span>PROTOCOL</h1>
+  <p class="intro" id="introText">A message has been prepared for you.<br>Access is limited. Curiosity is required.</p>
+  <section class="terminal"><div id="terminalText"></div><span class="cursor"></span></section>
+  <button id="openBtn" type="button">[ INITIATE ACCESS ]</button>
+
+  <section id="envelopeStage" aria-label="Секретный конверт">
+    <div class="envelope-wrap">
+      <div class="envelope-back"></div>
+      <div class="envelope-paper">Одно маленькое послание.<br>Только для тебя. ❤️</div>
+      <div class="envelope-front"></div>
+      <div class="envelope-flap"></div>
+      <div class="envelope-seal">♥</div>
+    </div>
+    <div class="envelope-hint">A PRIVATE LETTER FOR YOU</div>
+  </section>
+
+  <section id="heartStage">
+    <svg id="wordHeart" viewBox="0 0 320 290" role="img" aria-label="Сердце из слов"></svg>
+    <div id="heartCaption">A HEART MADE OF WORDS</div>
+    <div class="message" id="message">Ты — моё самое тёплое совпадение. ❤️</div>
+  </section>
+
+  <section class="editor" id="editor">
+    <textarea id="customMessage" aria-label="Текст послания">Ты — моё самое тёплое совпадение. ❤️</textarea>
+    <button id="saveBtn" type="button">[ SAVE &amp; COPY LINK ]</button>
+    <p class="small">Послание кодируется в ссылке, но не шифруется. Не добавляй конфиденциальную информацию.</p>
+  </section>
+  <footer>HEART.PROTOCOL // VERSION 4.0 // MADE WITH FEELING</footer>
+</main>
+<script>
+'use strict';
+const defaultMessage='Ты — моё самое тёплое совпадение. ❤️';
+const lines=[
+  '> Initializing heart.PROTOCOL_v4.0',
+  'Establishing visual connection...',
+  'Collecting words and memories...',
+  'Building something meaningful...',
+  'Recipient identified. ❤️'
+];
+const terminal=document.getElementById('terminalText');
+let lineIndex=0,charIndex=0;
+function typeLine(){
+  if(lineIndex>=lines.length)return;
+  let line=document.getElementById('line'+lineIndex);
+  if(!line){line=document.createElement('div');line.className='term-line';line.id='line'+lineIndex;terminal.appendChild(line)}
+  line.textContent+=lines[lineIndex].charAt(charIndex++);
+  if(charIndex<lines[lineIndex].length){setTimeout(typeLine,22)}
+  else{lineIndex++;charIndex=0;setTimeout(typeLine,230)}
+}
+typeLine();
+
+// Floating background particles
+const particles=document.getElementById('particles');
+for(let i=0;i<25;i++){
+  const p=document.createElement('i');p.className='particle';
+  p.style.left=(Math.random()*100)+'%';
+  p.style.animationDuration=(7+Math.random()*9)+'s';
+  p.style.animationDelay=(-Math.random()*14)+'s';
+  particles.appendChild(p);
+}
+
+// UTF-8 safe Base64URL encoding
+function encodeMessage(value){
+  const bytes=new TextEncoder().encode(value);
+  let binary='';
+  bytes.forEach(byte=>binary+=String.fromCharCode(byte));
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function decodeMessage(encoded){
+  const base64=encoded.replace(/-/g,'+').replace(/_/g,'/');
+  const padded=base64+'='.repeat((4-base64.length%4)%4);
+  const binary=atob(padded);
+  const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function getMessage(){
+  const encoded=new URLSearchParams(location.search).get('m');
+  if(!encoded)return defaultMessage;
+  try{return decodeMessage(encoded)}catch(error){
+    console.warn('Could not decode shared message:',error);
+    return defaultMessage;
+  }
+}
+const sharedParams = new URLSearchParams(location.search);
+const isSharedLink = sharedParams.has('m');
+let currentMessage=getMessage();
+document.getElementById('message').textContent=currentMessage;
+document.getElementById('customMessage').value=currentMessage;
+
+// Recipient mode: view-only
+if (isSharedLink) {
+  document.getElementById('editor').style.display = 'none';
+  document.getElementById('introText').innerHTML =
+    'A private message was sent to you.<br>This message is yours to read. ❤️';
+  document.querySelector('.status').textContent = '● MESSAGE RECEIVED';
+}
+
+// Heart shape
+function heartInside(x,y){
+  const X=(x-160)/115;
+  const Y=(137-y)/112;
+  const a=X*X+Y*Y-1;
+  return a*a*a-X*X*Y*Y*Y<=0;
+}
+
+// Arrange words inside the heart
+function buildWordHeart(){
+  const svg=document.getElementById('wordHeart');
+  svg.replaceChildren();
+  const source=(currentMessage.replace(/\s+/g,' ').trim()||defaultMessage);
+  const words=(source+' ♥').split(' ').filter(Boolean);
+  const palette=['#ff3154','#ff5270','#ff7189','#ffc0cb'];
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  const fontSize=8;
+  ctx.font=`700 ${fontSize}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;
+  let wordIndex=0;
+  let elementIndex=0;
+
+  for(let y=25;y<=258;y+=14){
+    let left=320,right=0;
+    for(let x=0;x<=320;x+=1){
+      if(heartInside(x,y)){left=Math.min(left,x);right=Math.max(right,x)}
+    }
+    if(right<=left)continue;
+    left+=4;right-=4;
+    const available=right-left;
+    const row=[];
+    let rowWidth=0;
+    const gap=4;
+    let attempts=0;
+
+    while(attempts<words.length*2 && row.length<30){
+      const word=words[wordIndex%words.length];
+      const width=ctx.measureText(word).width;
+      const needed=width+(row.length?gap:0);
+      if(needed>available-rowWidth){
+        if(row.length===0){wordIndex++;attempts++;continue}
+        break;
+      }
+      row.push({word,width});
+      rowWidth+=needed;
+      wordIndex++;
+      attempts=0;
+      if(rowWidth>=available-8)break;
+    }
+    if(!row.length)continue;
+
+    let x=left+(available-rowWidth)/2;
+    row.forEach(item=>{
+      const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+      t.setAttribute('x',x.toFixed(2));
+      t.setAttribute('y',y);
+      t.setAttribute('text-anchor','start');
+      t.setAttribute('font-size',fontSize);
+      t.setAttribute('class','word');
+      t.setAttribute('fill',palette[elementIndex%palette.length]);
+      t.style.animationDelay=(Math.random()*.45+(elementIndex%18)*.018)+'s';
+      t.style.setProperty('--dx',((Math.random()-.5)*150)+'px');
+      t.style.setProperty('--dy',((Math.random()-.5)*150)+'px');
+      t.textContent=item.word;
+      svg.appendChild(t);
+      x+=item.width+gap;
+      elementIndex++;
+    });
+  }
+}
+
+// Button: creator sees heart; recipient opens envelope first
+document.getElementById('openBtn').addEventListener('click',()=>{
+  const button=document.getElementById('openBtn');
+  if(isSharedLink){
+    button.disabled=true;
+    button.textContent='[ OPENING LETTER... ]';
+    const envelope=document.getElementById('envelopeStage');
+    envelope.classList.add('show');
+    envelope.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(()=>envelope.classList.add('open'),180);
+    setTimeout(()=>{
+      buildWordHeart();
+      document.getElementById('heartStage').classList.add('show');
+      button.textContent='[ LETTER OPENED ]';
+      document.getElementById('heartStage').scrollIntoView({behavior:'smooth',block:'center'});
+    },1450);
+  }else{
+    buildWordHeart();
+    document.getElementById('heartStage').classList.add('show');
+    document.getElementById('editor').classList.add('show');
+    button.textContent='[ HEART UNLOCKED ]';
+    document.getElementById('heartStage').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+});
+
+// Save message and create shareable URL
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  if (isSharedLink) return;
+  const value=document.getElementById('customMessage').value.trim();
+  if(!value){alert('Сначала напиши послание.');return}
+  currentMessage=value;
+  document.getElementById('message').textContent=value;
+  if(document.getElementById('heartStage').classList.contains('show'))buildWordHeart();
+  const url=new URL(location.href);
+  url.search='';
+  url.searchParams.set('m',encodeMessage(value));
+  const shareUrl=url.toString();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(shareUrl).then(()=>alert('Ссылка скопирована! Открой её в браузере или отправь получателю.')).catch(()=>prompt('Скопируй ссылку:',shareUrl));
+  }else{prompt('Скопируй ссылку:',shareUrl)}
+});
+</script>
+</body>
+</html>
